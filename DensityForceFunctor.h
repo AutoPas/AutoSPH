@@ -1,40 +1,83 @@
+/**
+ * @file DensityForceFunctor.h
+ * Defines the pairwise AutoPas functor computing SPH density, acceleration, and energy derivatives.
+ */
+
 #pragma once
 
 #include "SPHKernels.h"
 #include "autopas/baseFunctors/PairwiseFunctor.h"
 
+/**
+ * Pairwise functor that computes SPH continuity, momentum, and energy interactions.
+ *
+ * Implements symmetric pressure-gradient forces combined with a Monaghan-type artificial viscosity term using the
+ * smoothing kernel gradient from SPHKernels.
+ * @tparam Particle_T Particle type compatible with the SPHParticle interface.
+ */
 template <class Particle_T>
 class DensityForceFunctor : public autopas::PairwiseFunctor<Particle_T, DensityForceFunctor<Particle_T>> {
  private:
+  /**
+   * Interaction cutoff distance.
+   */
   const double _cutoff;
+  /**
+   * Linear artificial viscosity coefficient.
+   */
   const double _alpha;
+  /**
+   * Quadratic artificial viscosity coefficient.
+   */
   const double _beta;
 
  public:
+  /**
+   * Constructs a DensityForceFunctor with the given interaction parameters.
+   * @param cutoff Maximum interaction distance between two particles.
+   * @param alpha Linear artificial viscosity coefficient.
+   * @param beta Quadratic artificial viscosity coefficient.
+   */
   DensityForceFunctor(double cutoff, double alpha, double beta)
       : autopas::PairwiseFunctor<Particle_T, DensityForceFunctor<Particle_T>>(cutoff),
         _cutoff{cutoff},
         _alpha{alpha},
         _beta{beta} {};
 
+  /**
+   * Gets the human-readable name of this functor.
+   * @return `"SPHDensityForceFunctor"`.
+   */
   virtual std::string getName() override { return "SPHDensityForceFunctor"; }
 
+  /**
+   * Indicates whether this functor should be considered during AutoPas auto-tuning.
+   * @return Always true.
+   */
   bool isRelevantForTuning() override { return true; }
 
+  /**
+   * Indicates whether this functor supports Newton's third law optimization.
+   * @return Always true.
+   */
   bool allowsNewton3() override { return true; }
 
+  /**
+   * Indicates whether this functor supports execution without Newton's third law optimization.
+   * @return Always true.
+   */
   bool allowsNonNewton3() override { return true; }
 
   /**
-   * Calculates the contribution of the interaction of particle i and j to the
-   *  - rate of change of the density
-   *  - hydrodynamic force (rate of change of the velocity)
-   *  - rate of change of the energy
-   * @param i first particle of the interaction
-   * @param j second particle of the interaction
-   * @param newton3 defines whether or whether not to use newton 3
+   * Calculates the pairwise interaction contribution of particles `i` and `j`.
+   *
+   * Updates the rate of change of density, hydrodynamic acceleration (including artificial viscosity when particles
+   * approach each other, i.e., \f$\mathbf{dv} \cdot \mathbf{dr} < 0\f$), and rate of change of internal energy.
+   * @note Uses a softening term \f$\varphi = 0.1 h_{ij}\f$ in the denominator of \f$\phi_{ij}\f$ as implemented.
+   * @param i First particle of the interaction.
+   * @param j Second particle of the interaction.
+   * @param newton3 If true, applies the symmetric contribution to particle `j` as well.
    */
-
   void AoSFunctor(Particle_T &i, Particle_T &j, bool newton3 = true) override {
     using namespace autopas::utils::ArrayMath::literals;
 

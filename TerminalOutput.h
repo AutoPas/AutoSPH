@@ -1,3 +1,8 @@
+/**
+ * @file TerminalOutput.h
+ * Provides a terminal progress bar adapted from AutoPas's md-flexible example.
+ */
+
 /*
  * The functions getTerminalWidth and printProgress
  * were taken from AutoPas/examples/md-flexible/src/Simulation.cpp
@@ -11,25 +16,48 @@
 #include <iostream>
 #include <string>
 
+/**
+ * Renders an ASCII progress bar scaled to the current terminal width.
+ */
 class TerminalOutput {
  private:
+  /**
+   * Cached terminal width in characters.
+   */
   size_t terminalWidth;
+  /**
+   * Controls whether the progress bar is printed to `stdout`.
+   */
   bool showProgressBar;
 
  public:
+  /**
+   * Initializes terminal width detection and enables the progress bar by default.
+   */
   TerminalOutput() {
     terminalWidth = getTerminalWidth();
     showProgressBar = true;
   }
 
+  /**
+   * Enables or disables printing of the progress bar.
+   * @param value True to show the progress bar, false to suppress it.
+   */
   void setShowProgressBarValue(bool value) { showProgressBar = value; }
 
+  /**
+   * Detects the current terminal width in columns.
+   *
+   * Queries `ioctl(..., TIOCGWINSZ, ...)` on standard file descriptors, falls back to the `COLUMNS` environment
+   * variable, and defaults to `80` if neither succeeds.
+   * @return Detected terminal width in columns.
+   */
   size_t getTerminalWidth() {
     size_t terminalWidth = 0;
     // test all std pipes to get the current terminal width
     for (auto fd : {STDOUT_FILENO, STDIN_FILENO, STDERR_FILENO}) {
       if (isatty(fd)) {
-        struct winsize w{};
+        struct winsize w {};
         ioctl(fd, TIOCGWINSZ, &w);
         terminalWidth = w.ws_col;
         break;
@@ -55,6 +83,13 @@ class TerminalOutput {
     return terminalWidth;
   }
 
+  /**
+   * Prints or updates the progress bar for the current simulation iteration.
+   *
+   * Automatically disables the progress bar and emits a warning if the detected terminal width is too small.
+   * @param iterationProgress Current completed iteration count.
+   * @param maxIterations Total expected number of iterations.
+   */
   void printProgress(size_t iterationProgress, size_t maxIterations) {
     if (not showProgressBar) {
       return;
