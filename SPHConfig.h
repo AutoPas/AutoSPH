@@ -15,7 +15,7 @@
 #include "autopas/AutoPas.h"
 
 /**
- * Convenience alias for the AutoPas container parameterized on SPHParticle.
+ * Alias for the AutoPas container parameterized on SPHParticle.
  */
 using AutoPasContainer = autopas::AutoPas<SPHParticle>;
 
@@ -50,7 +50,7 @@ class SPHConfig {
    */
   std::array<double, 3> _boxMax{};
   /**
-   * Simulation time step size \f$\Delta t\f$.
+   * Simulation time step siz.
    */
   double _timeStep;
   /**
@@ -62,7 +62,7 @@ class SPHConfig {
    */
   double _writeFrequency;
   /**
-   * Interaction cutoff radius derived as `SPHKernels::getKernelSupportRadius() * _smoothingLength`.
+   * Interaction cutoff radius.
    */
   double _cutoff;
   /**
@@ -83,7 +83,7 @@ class SPHConfig {
    */
   std::array<double, 3> _gravity{};
   /**
-   * Timestamps at which entries in `_customForces` become active, terminated by a sentinel at `_totalTime + _timeStep`.
+   * Timestamps at which entries in `_customForces` become active.
    */
   std::vector<double> _forceTimestamps;
   /**
@@ -96,7 +96,7 @@ class SPHConfig {
   std::vector<std::array<double, 3>> _probePositions;
 
   /**
-   * Initial and reference fluid rest density \f$\rho_0\f$.
+   * Initial and reference fluid rest density.
    */
   double _density;
   /**
@@ -112,7 +112,7 @@ class SPHConfig {
    */
   std::array<unsigned int, 3> _particleNum{};
   /**
-   * Smoothing length \f$h\f$ assigned to particles.
+   * Smoothing length assigned to particles. AutoSPH only supports fixed smoothening length for now.
    */
   double _smoothingLength;
   /**
@@ -175,8 +175,7 @@ class SPHConfig {
    * Loads simulation parameters from a YAML configuration file.
    *
    * Reads required `output`, `simulation`, `forces.gravity`, and `particles` keys as well as optional
-   * `output.write_files` (defaults to `true`), `forces.time_dependent`, and `probes` entries. Appends a sentinel entry
-   * (`_totalTime + _timeStep`, `{0.0, 0.0, 0.0}`) to `_forceTimestamps` and `_customForces`.
+   * `output.write_files` (defaults to `true`), `forces.time_dependent`, and `probes` entries. 
    * @param filename Path to the YAML configuration file.
    * @return True if parsing succeeded, false if a `YAML::Exception` occurred.
    */
@@ -283,8 +282,6 @@ class SPHConfig {
 
   /**
    * Applies simulation box and tuning parameters to the AutoPas container and returns derived runtime parameters.
-   * @todo `*writeFiles = writeFiles;` currently assigns the pointer itself converted to `bool` rather than
-   * `_writeFiles`.
    * @param sphSystem AutoPas container to configure.
    * @param dt Output pointer receiving the time step size.
    * @param t_end Output pointer receiving the end time (`_totalTime + 0.5 * _timeStep`).
@@ -375,6 +372,7 @@ class SPHConfig {
         for (double z = _particleBoxMin[2]; z < _particleBoxMax[2]; z += _particleSpacing[2]) {
           SPHParticle ith({x, y, z}, _particleVelocity, i++, _particleMass, _smoothingLength, _soundSpeed);
           ith.setDensity(_density);
+          // Where does this come from?
           ith.setEnergy(2.5);
           sphSystem.addParticle(ith);
         }

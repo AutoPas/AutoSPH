@@ -72,8 +72,7 @@ class DensityForceFunctor : public autopas::PairwiseFunctor<Particle_T, DensityF
    * Calculates the pairwise interaction contribution of particles `i` and `j`.
    *
    * Updates the rate of change of density, hydrodynamic acceleration (including artificial viscosity when particles
-   * approach each other, i.e., \f$\mathbf{dv} \cdot \mathbf{dr} < 0\f$), and rate of change of internal energy.
-   * @note Uses a softening term \f$\varphi = 0.1 h_{ij}\f$ in the denominator of \f$\phi_{ij}\f$ as implemented.
+   * approach each other, and rate of change of internal energy.
    * @param i First particle of the interaction.
    * @param j Second particle of the interaction.
    * @param newton3 If true, applies the symmetric contribution to particle `j` as well.

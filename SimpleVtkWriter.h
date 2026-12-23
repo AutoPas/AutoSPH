@@ -21,7 +21,7 @@
 
 namespace fs = std::filesystem;
 /**
- * Convenience alias for the particle type written by SimpleVtkWriter.
+ * Alias for the particle type written by SimpleVtkWriter.
  */
 using ParticleType = SPHParticle;
 
@@ -357,12 +357,11 @@ class SimpleVtkWriter {
    * Computes SPH kernel-weighted interpolated quantities at a probe position.
    *
    * Accumulates velocity, acceleration (written to the `force` output parameter), density, and pressure over all
-   * particles within the axis-aligned region `[pos - cutoff, pos + cutoff]` weighted by \f$W(\mathbf{dr}, h) m /
-   * \rho\f$.
+   * particles in the neighborhood.
    * @param container AutoPas container holding the particles to interpolate from.
    * @param pos 3D probe position.
    * @param cutoff Half-width of the region iterator box around `pos`.
-   * @param smoothingLength Smoothing length passed to SPHKernels::W().
+   * @param smoothingLength Smoothing length passed to SPHKernels.
    * @param vel Output parameter accumulating interpolated velocity.
    * @param force Output parameter accumulating interpolated acceleration.
    * @param density Output parameter accumulating interpolated density.

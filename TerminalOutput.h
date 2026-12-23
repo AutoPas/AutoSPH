@@ -1,9 +1,6 @@
 /**
  * @file TerminalOutput.h
  * Provides a terminal progress bar adapted from AutoPas's md-flexible example.
- */
-
-/*
  * The functions getTerminalWidth and printProgress
  * were taken from AutoPas/examples/md-flexible/src/Simulation.cpp
  */

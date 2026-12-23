@@ -260,7 +260,7 @@ class SPHParticle : public autopas::ParticleBaseFP64 {
    *
    * Evaluates \f$p = \max\left(0, c_s^2 (\rho - \rho_0)\right)\f$ if the current density is positive; otherwise leaves
    * `_pressure` unchanged.
-   * @param density_0 Reference rest density \f$\rho_0\f$.
+   * @param density_0 Reference rest density.
    */
   void calcPressure(double density_0) {
     if (_density <= 0.0) return;

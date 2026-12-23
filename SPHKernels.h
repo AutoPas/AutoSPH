@@ -35,7 +35,7 @@ class SPHKernels {
   static inline double getKernelSupportRadius() { return kernelSupportRadius; }
 
   /**
-   * Evaluates the 3D smoothing kernel function \f$W(\mathbf{dr}, h)\f$.
+   * Evaluates the 3D smoothing kernel function.
    * @param dr Distance vector between two particles.
    * @param h Smoothing length. The full support radius is `kernelSupportRadius * h`.
    * @return Value of the kernel function at `dr`, or `0.0` outside the support radius.
@@ -46,7 +46,7 @@ class SPHKernels {
   }
 
   /**
-   * Evaluates the 3D smoothing kernel function \f$W(r, h)\f$ from a squared distance.
+   * Evaluates the 3D smoothing kernel function from a squared distance.
    *
    * Uses the piecewise cubic spline (normalized with \f$16 / (\pi H^3)\f$ for 3D) over \f$s = r / H \in [0, 1)\f$:
    * \f[
@@ -59,10 +59,10 @@ class SPHKernels {
   static inline double W(const double dr2, const double h) {
     const double H = kernelSupportRadius * h;
     if (dr2 < H * H) {
-      const double s = sqrt(dr2) / H;  // sqrt(dr * dr) / H;
-      const double s1 = 1.0 - s;       // (1.0 - s < 0) ? 0 : 1.0 - s;
+      const double s = sqrt(dr2) / H;  
+      const double s1 = 1.0 - s;       
       const double s2 = std::max(0., 0.5 - s);
-      double r_value = (s1 * s1 * s1) - 4.0 * (s2 * s2 * s2);  //  pow(s1, 3) - 4.0 * pow(s2, 3);
+      double r_value = (s1 * s1 * s1) - 4.0 * (s2 * s2 * s2);  
       // if # of dimension == 3
       r_value *= 16.0 / pi / (H * H * H);
       return r_value;
@@ -79,7 +79,7 @@ class SPHKernels {
   static unsigned long getFlopsW();
 
   /**
-   * Evaluates the spatial gradient \f$\nabla W(\mathbf{dr}, h)\f$ of the 3D smoothing kernel function.
+   * Evaluates the spatial gradient of the 3D smoothing kernel function.
    *
    * Includes a small softening term `1.0e-6 * h` in the denominator to avoid division by zero at `dr = 0`.
    * @param dr Distance vector between two particles.
