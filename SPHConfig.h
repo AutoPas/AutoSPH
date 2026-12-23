@@ -1,3 +1,8 @@
+/**
+ * @file SPHConfig.h
+ * Parses YAML simulation configurations and initializes the AutoPas container and particles.
+ */
+
 #pragma once
 
 #include <yaml-cpp/yaml.h>
@@ -9,52 +14,171 @@
 #include "SPHParticle.h"
 #include "autopas/AutoPas.h"
 
+/**
+ * Alias for the AutoPas container parameterized on SPHParticle.
+ */
 using AutoPasContainer = autopas::AutoPas<SPHParticle>;
 
+/**
+ * Stores simulation parameters loaded from a YAML file and sets up the AutoPas domain and particles.
+ */
 class SPHConfig {
  private:
+  /**
+   * Root directory where simulation output folders are created.
+   */
   std::string _outputFolder;
+  /**
+   * Session name used for output subdirectories and file prefixes.
+   */
   std::string _sessionName;
+  /**
+   * Cached maximum digit width for zero-padded output indices.
+   */
   unsigned int _maxDigits;
+  /**
+   * Controls whether VTK and probe output files are written during simulation.
+   */
   bool _writeFiles;
 
+  /**
+   * Minimum corner coordinates `[x, y, z]` of the simulation domain.
+   */
   std::array<double, 3> _boxMin{};
+  /**
+   * Maximum corner coordinates `[x, y, z]` of the simulation domain.
+   */
   std::array<double, 3> _boxMax{};
+  /**
+   * Simulation time step siz.
+   */
   double _timeStep;
+  /**
+   * Total simulated physical time.
+   */
   double _totalTime;
+  /**
+   * Simulated physical time interval between outputs.
+   */
   double _writeFrequency;
+  /**
+   * Interaction cutoff radius.
+   */
   double _cutoff;
+  /**
+   * Ratio used to compute the Verlet skin thickness from `_cutoff`.
+   */
   double _skinToCutoffRatio;
+  /**
+   * AutoPas Verlet list rebuild frequency.
+   */
   unsigned int _rebuildFrequency;
+  /**
+   * Number of samples collected per AutoPas tuning configuration.
+   */
   unsigned int _numSamples;
 
+  /**
+   * Constant gravitational acceleration vector.
+   */
   std::array<double, 3> _gravity{};
+  /**
+   * Timestamps at which entries in `_customForces` become active.
+   */
   std::vector<double> _forceTimestamps;
+  /**
+   * Time-dependent external force vectors added to `_gravity` after each corresponding timestamp.
+   */
   std::vector<std::array<double, 3>> _customForces;
+  /**
+   * Spatial positions where SPH-interpolated probe measurements are recorded.
+   */
   std::vector<std::array<double, 3>> _probePositions;
 
+  /**
+   * Initial and reference fluid rest density.
+   */
   double _density;
+  /**
+   * Minimum corner of the initial fluid particle block.
+   */
   std::array<double, 3> _particleBoxMin{};
+  /**
+   * Maximum corner of the initial fluid particle block.
+   */
   std::array<double, 3> _particleBoxMax{};
+  /**
+   * Number of fluid particles placed along each coordinate axis `[nx, ny, nz]`.
+   */
   std::array<unsigned int, 3> _particleNum{};
+  /**
+   * Smoothing length assigned to particles. AutoSPH only supports fixed smoothening length for now.
+   */
   double _smoothingLength;
+  /**
+   * Offset distance placing boundary and ghost particles outside the domain walls (scaled by `_smoothingLength`).
+   */
   double _boundarySpacing;
+  /**
+   * Pressure multiplier applied to mirrored ghost particles.
+   */
   double _boundaryPressure;
+  /**
+   * Speed of sound assigned to all particles.
+   */
   double _soundSpeed;
+  /**
+   * Linear artificial viscosity coefficient.
+   */
   double _alpha;
+  /**
+   * Quadratic artificial viscosity coefficient.
+   */
   double _beta;
 
+  /**
+   * Initial velocity assigned to all generated fluid and boundary particles.
+   */
   std::array<double, 3> _particleVelocity{0.0, 0.0, 0.0};
+  /**
+   * Spacing between static boundary particles along each coordinate axis.
+   */
   std::array<double, 3> _boundaryParticleSpacing{};
+  /**
+   * Spacing between initial fluid particles along each coordinate axis.
+   */
   std::array<double, 3> _particleSpacing;
+  /**
+   * Volume occupied by the initial fluid particle block.
+   */
   double _particlesVolume = 1;
+  /**
+   * Total volume of the simulation container.
+   */
   double _containerVolume = 1;
+  /**
+   * Uniform mass assigned to every particle, derived from `_particlesVolume * _density / _totalNumParticles`.
+   */
   double _particleMass;
+  /**
+   * Total number of fluid particles to initialize.
+   */
   unsigned int _totalNumParticles;
 
  public:
+  /**
+   * Default constructor.
+   */
   SPHConfig() = default;
 
+  /**
+   * Loads simulation parameters from a YAML configuration file.
+   *
+   * Reads required `output`, `simulation`, `forces.gravity`, and `particles` keys as well as optional
+   * `output.write_files` (defaults to `true`), `forces.time_dependent`, and `probes` entries. 
+   * @param filename Path to the YAML configuration file.
+   * @return True if parsing succeeded, false if a `YAML::Exception` occurred.
+   */
   bool loadFromFile(const std::string &filename) {
     try {
       YAML::Node config = YAML::LoadFile(filename);
@@ -110,16 +234,67 @@ class SPHConfig {
     }
   }
 
+  /**
+   * Gets the configured root output folder path.
+   * @return Output folder path string.
+   */
   std::string getOutputFolder() { return _outputFolder; }
+  /**
+   * Gets the configured simulation session name.
+   * @return Session name string.
+   */
   std::string getSessionName() { return _sessionName; }
+  /**
+   * Computes the number of digits needed to zero-pad iteration indices in output filenames.
+   * @return Digit count of `static_cast<int>(_totalTime / _timeStep)`.
+   */
   unsigned int getMaxDigits() { return std::to_string(static_cast<int>(_totalTime / _timeStep)).length(); }
+  /**
+   * Gets the minimum corner of the simulation box.
+   * @return 3D array `[xMin, yMin, zMin]`.
+   */
   std::array<double, 3> getBoxMin() { return _boxMin; }
+  /**
+   * Gets the maximum corner of the simulation box.
+   * @return 3D array `[xMax, yMax, zMax]`.
+   */
   std::array<double, 3> getBoxMax() { return _boxMax; }
+  /**
+   * Gets the constant gravitational acceleration vector.
+   * @return 3D gravity vector.
+   */
   std::array<double, 3> getGravity() { return _gravity; }
+  /**
+   * Gets the timestamps for time-dependent external forces (including the trailing sentinel timestamp).
+   * @return Vector of force activation timestamps.
+   */
   std::vector<double> getForceTimestamps() { return _forceTimestamps; }
+  /**
+   * Gets the custom external force vectors corresponding to getForceTimestamps().
+   * @return Vector of 3D external force vectors.
+   */
   std::vector<std::array<double, 3>> getCustomForces() { return _customForces; }
+  /**
+   * Gets the configured probe measurement positions.
+   * @return Vector of 3D probe coordinates.
+   */
   std::vector<std::array<double, 3>> getProbes() { return _probePositions; }
 
+  /**
+   * Applies simulation box and tuning parameters to the AutoPas container and returns derived runtime parameters.
+   * @param sphSystem AutoPas container to configure.
+   * @param dt Output pointer receiving the time step size.
+   * @param t_end Output pointer receiving the end time (`_totalTime + 0.5 * _timeStep`).
+   * @param writeFreq Output pointer receiving the output cadence in iterations.
+   * @param writeFiles Output pointer intended to receive whether output files should be written.
+   * @param cutoff Output pointer receiving the interaction cutoff distance.
+   * @param smoothingLength Output pointer receiving the smoothing length.
+   * @param density Output pointer receiving the reference density.
+   * @param alpha Output pointer receiving the linear artificial viscosity coefficient.
+   * @param beta Output pointer receiving the quadratic artificial viscosity coefficient.
+   * @param boundarySpacing Output pointer receiving the boundary/ghost wall offset.
+   * @param boundaryPressure Output pointer receiving the ghost particle pressure multiplier.
+   */
   void SetupContainer(AutoPasContainer &sphSystem, double *dt, double *t_end, int *writeFreq, bool *writeFiles,
                       double *cutoff, double *smoothingLength, double *density, double *alpha, double *beta,
                       double *boundarySpacing, double *boundaryPressure) {
@@ -144,6 +319,14 @@ class SPHConfig {
     *boundaryPressure = _boundaryPressure;
   }
 
+  /**
+   * Populates the AutoPas container with a regular 3D grid of initial fluid particles.
+   *
+   * Adjusts particle spacing along each axis when the fluid block touches the domain walls, computes uniform particle
+   * mass from fluid volume and rest density, initializes density to `_density` and energy to `2.5`, and logs setup
+   * diagnostics.
+   * @param sphSystem AutoPas container into which owned fluid particles are added.
+   */
   void SetupParticles(AutoPasContainer &sphSystem) {
     unsigned int i = 0;
     double num_div;
@@ -189,6 +372,7 @@ class SPHConfig {
         for (double z = _particleBoxMin[2]; z < _particleBoxMax[2]; z += _particleSpacing[2]) {
           SPHParticle ith({x, y, z}, _particleVelocity, i++, _particleMass, _smoothingLength, _soundSpeed);
           ith.setDensity(_density);
+          // Where does this come from?
           ith.setEnergy(2.5);
           sphSystem.addParticle(ith);
         }
@@ -209,6 +393,13 @@ class SPHConfig {
     AutoPasLog(INFO, "Cutoff distance: {:.3f}", _cutoff);
   }
 
+  /**
+   * Generates static boundary halo particles along all six domain faces and eight corners.
+   *
+   * Face particles are offset outward by `_boundarySpacing` using `_boundaryParticleSpacing`, while corner particles
+   * are nudged just outside the box bounds with `std::nextafter`.
+   * @param sphSystem AutoPas container into which boundary halo particles are added.
+   */
   void generateBoundaryParticles(AutoPasContainer &sphSystem) {
     std::array<double, 3> position{};
     size_t dim1, dim2, dim3;

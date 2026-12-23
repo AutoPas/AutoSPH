@@ -1,0 +1,49 @@
+# Doxyfile modeled after AutoPas (docs/Doxyfile.in and examples/md-flexible/Doxyfile.in).
+# Run `doxygen` from the repository root to generate documentation in build/doc_doxygen/.
+
+PROJECT_NAME           = "AutoSPH"
+PROJECT_BRIEF          = "An SPH simulator built on top of the AutoPas library"
+OUTPUT_DIRECTORY       = build/doc_doxygen/
+INPUT                  = README.md \
+                         main.cpp \
+                         DensityForceFunctor.h \
+                         SPHConfig.h \
+                         SPHKernels.h \
+                         SPHParticle.h \
+                         SimpleVtkWriter.h \
+                         TerminalOutput.h
+FILE_PATTERNS          = *.h \
+                         *.cpp \
+                         *.md
+RECURSIVE              = NO
+USE_MDFILE_AS_MAINPAGE = README.md
+
+# EXTRACT_ALL           = NO # default NO
+# EXTRACT_PRIVATE       = NO # default NO
+EXTRACT_PACKAGE         = YES # default NO
+EXTRACT_STATIC          = YES # default NO
+# EXTRACT_LOCAL_CLASSES = YES # default YES
+# EXTRACT_LOCAL_METHODS = NO # default NO
+EXTRACT_ANON_NSPACES    = YES # default NO
+# HIDE_UNDOC_MEMBERS    = NO # default NO
+# HIDE_UNDOC_CLASSES    = NO # default NO
+# HIDE_FRIEND_COMPOUNDS = NO # default NO
+# HIDE_IN_BODY_DOCS     = NO # default NO
+
+JAVADOC_AUTOBRIEF      = YES # default NO
+QT_AUTOBRIEF           = YES # default NO
+
+# QUIET                 = NO # default NO
+# WARNINGS              = YES # default YES
+# WARN_IF_UNDOCUMENTED  = YES # default YES
+# WARN_IF_DOC_ERROR     = YES # default YES
+WARN_NO_PARAMDOC       = YES # default NO
+
+# Macro expansion settings:
+MACRO_EXPANSION        = YES
+
+IMAGE_PATH             = docs
+TEMPLATE_RELATIONS     = YES
+HAVE_DOT               = NO # Set to YES if Graphviz (dot) is installed.
+GENERATE_XML           = YES
+USE_MATHJAX            = YES # Needed for LaTeX equation rendering.
