@@ -13,10 +13,10 @@ Below are shown animations and screenshots of the output visualized with [ParaVi
 
 ### Prerequisites
 
-- CMake >= 3.14
+- CMake >= 3.16
 - C++17 compatible compiler
 - MPI library (`find_package(MPI REQUIRED)`)
-- Git (AutoPas and its bundled `yaml-cpp`, `spdlog`, and `Eigen3` dependencies are fetched automatically via `FetchContent`)
+- Git (AutoPas and its bundled `yaml-cpp`, `spdlog`, `Eigen3`, and `googletest` dependencies are fetched automatically via `FetchContent`)
 - [Doxygen](https://www.doxygen.nl/) (optional, for generating API documentation)
 - `clang-format` 14 (optional, for formatting C++ files according to `.clang-format`)
 
@@ -29,6 +29,15 @@ cmake --build . -j
 ```
 
 By default, AutoPas is fetched over HTTPS. To fetch via SSH instead, pass `-DGIT_SUBMODULES_SSH=ON` to CMake.
+Unit tests are built by default; pass `-DBUILD_TESTING=OFF` to disable building them.
+
+### Running Tests
+
+After building, run the GoogleTest unit test suite with `ctest`:
+
+```bash
+ctest --test-dir build --output-on-failure
+```
 
 ### Running
 

@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.14)
+cmake_minimum_required(VERSION 3.16)
 project(AutoSPH)
 
 set(CMAKE_CXX_STANDARD 17)
@@ -8,25 +8,35 @@ option(GIT_SUBMODULES_SSH "Use SSH for git submodules instead of HTTPS" OFF)
 
 include(autopas)      # loads cmake/modules/autopas.cmake
 
-#file(GLOB_RECURSE MY_SRC "${PROJECT_SOURCE_DIR}/*.cpp" "${PROJECT_SOURCE_DIR}/*.h")
-
 # Disable everything we don't need
 set(YAML_CPP_BUILD_TESTS OFF CACHE BOOL "Disable yaml-cpp tests")
 set(YAML_CPP_BUILD_CONTRIB OFF CACHE BOOL "Disable yaml-cpp contrib")
 set(YAML_CPP_BUILD_TOOLS OFF CACHE BOOL "Disable yaml-cpp tools")
 set(YAML_CPP_INSTALL OFF CACHE BOOL "Disable yaml-cpp install rules")
 
-add_subdirectory("${CMAKE_BINARY_DIR}/_deps/autopasfetch-src/libs/yaml-cpp")
+add_subdirectory(
+  "${autopasfetch_SOURCE_DIR}/libs/yaml-cpp"
+  "${CMAKE_BINARY_DIR}/_deps/yaml-cpp-build"
+  EXCLUDE_FROM_ALL
+)
 
 find_package(MPI REQUIRED)
 
-add_executable(sph-exec main.cpp)
-target_link_libraries(sph-exec
-  PUBLIC
+add_library(sph-core INTERFACE)
+target_include_directories(sph-core INTERFACE ${PROJECT_SOURCE_DIR})
+target_link_libraries(sph-core
+  INTERFACE
     ${AUTOPAS_LIB}
     MPI::MPI_CXX
+    yaml-cpp
 )
+target_compile_features(sph-core INTERFACE cxx_std_17)
 
-target_link_libraries(sph-exec PRIVATE yaml-cpp)
+add_executable(sph-exec main.cpp)
+target_link_libraries(sph-exec PRIVATE sph-core)
 
-target_compile_features(sph-exec PRIVATE cxx_std_17)
+include(CTest)
+if (BUILD_TESTING)
+  include(googletest)
+  add_subdirectory(tests)
+endif ()

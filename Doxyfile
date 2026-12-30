@@ -11,6 +11,7 @@ INPUT                  = README.md \
                          SPHKernels.h \
                          SPHParticle.h \
                          SimpleVtkWriter.h \
+                         SimulationHelpers.h \
                          TerminalOutput.h
 FILE_PATTERNS          = *.h \
                          *.cpp \

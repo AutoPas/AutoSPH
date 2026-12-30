@@ -50,9 +50,7 @@ class SimpleVtkWriter {
     _sessionFolderPath = _outputFolder + "/" + _sessionName + "/";
     _dataFolderPath = _sessionFolderPath + "data/";
 
-    tryCreateFolder(_outputFolder, "./");
-    tryCreateFolder(_sessionName, _outputFolder);
-    tryCreateFolder("data", _sessionFolderPath);
+    fs::create_directories(_dataFolderPath);
 
     _csvPath = _sessionFolderPath + _sessionName + "_probes.csv";
     initializeProbeFile(num_probes);
@@ -142,16 +140,6 @@ class SimpleVtkWriter {
    * Digit width for zero-padded iteration indices.
    */
   int _maxDigits;
-
-  /**
-   * Attempts to create a directory with permissions `0777` if it does not already exist.
-   * @param name Name of the directory to create.
-   * @param location Parent directory path.
-   */
-  static void tryCreateFolder(const std::string &name, const std::string &location) {
-    std::string path = location + "/" + name;
-    mkdir(path.c_str(), 0777);
-  }
 
   /**
    * Creates or overwrites the probe CSV file and writes its column header row.
