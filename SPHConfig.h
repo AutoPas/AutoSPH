@@ -11,6 +11,7 @@
 #include <string>
 #include <vector>
 
+#include "SPHKernels.h"
 #include "SPHParticle.h"
 #include "autopas/AutoPas.h"
 
@@ -175,7 +176,7 @@ class SPHConfig {
    * Loads simulation parameters from a YAML configuration file.
    *
    * Reads required `output`, `simulation`, `forces.gravity`, and `particles` keys as well as optional
-   * `output.write_files` (defaults to `true`), `forces.time_dependent`, and `probes` entries. 
+   * `output.write_files` (defaults to `true`), `forces.time_dependent`, and `probes` entries.
    * @param filename Path to the YAML configuration file.
    * @return True if parsing succeeded, false if a `YAML::Exception` occurred.
    */
@@ -309,7 +310,7 @@ class SPHConfig {
     *dt = _timeStep;
     *t_end = _totalTime + _timeStep * 0.5;
     *writeFreq = static_cast<int>(std::round(_writeFrequency / _timeStep));
-    *writeFiles = writeFiles;
+    *writeFiles = _writeFiles;
     *cutoff = _cutoff;
     *smoothingLength = _smoothingLength;
     *density = _density;

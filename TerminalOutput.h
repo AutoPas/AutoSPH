@@ -10,7 +10,11 @@
 #include <sys/ioctl.h>
 #include <unistd.h>
 
+#include <cmath>
+#include <cstdlib>
+#include <iomanip>
 #include <iostream>
+#include <sstream>
 #include <string>
 
 /**
@@ -44,9 +48,6 @@ class TerminalOutput {
 
   /**
    * Detects the current terminal width in columns.
-   *
-   * Queries `ioctl(..., TIOCGWINSZ, ...)` on standard file descriptors, falls back to the `COLUMNS` environment
-   * variable, and defaults to `80` if neither succeeds.
    * @return Detected terminal width in columns.
    */
   size_t getTerminalWidth() {
